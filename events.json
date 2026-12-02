@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "source": "https://ogravel.com/calendrier/",
   "events": [
     {
@@ -21,6 +21,48 @@
           "dplus": "1689",
           "niveau": "Long",
           "libelle": "Long – Special 90 km · D+ 1689 m"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-25",
+      "title": "Family + Special ride",
+      "location": "Toulouse",
+      "description": "Family ride urbain matin, pique-nique, Special ride semi-urbain l'après-midi",
+      "parcours": [
+        {
+          "type": "Family",
+          "libelle": "Family"
+        },
+        {
+          "type": "Special",
+          "libelle": "Special"
+        }
+      ]
+    },
+    {
+      "date": "2027-02-05",
+      "title": "Assemblée générale",
+      "location": "Garidech",
+      "description": "19h. Et les traditionnelles pizzas à la suite"
+    },
+    {
+      "date": "2027-02-07",
+      "title": "Special ride journée",
+      "location": "Saint-Sulpice",
+      "description": "2 distances au départ de la gare de Saint-Sulpice, cyclo-Gravel, 60 km, 90 km, petit détour particulier pour les volontaires ...",
+      "parcours": [
+        {
+          "type": "Special",
+          "km": "60",
+          "niveau": "Court",
+          "libelle": "Court – Special 60 km"
+        },
+        {
+          "type": "Special",
+          "km": "90",
+          "niveau": "Long",
+          "libelle": "Long – Special 90 km"
         }
       ]
     }
