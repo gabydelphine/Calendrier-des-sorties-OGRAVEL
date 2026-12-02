@@ -7,6 +7,8 @@ En cas d'échec, le fichier précédent est conservé.
 import datetime
 import json
 import re
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -32,10 +34,18 @@ DATE_PATTERN = re.compile(
 )
 
 
-def lire_page():
+def lire_page(essais=3, pause=30):
+    """Lit la page du calendrier ; en cas de coupure réseau, réessaie (3 fois, 30 s d'écart)."""
     request = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return BeautifulSoup(response.read(), "html.parser")
+    for essai in range(1, essais + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return BeautifulSoup(response.read(), "html.parser")
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as erreur:
+            if essai == essais:
+                raise
+            print(f"Page du calendrier injoignable ({erreur}), nouvel essai dans {pause} s")
+            time.sleep(pause)
 
 
 def annees_par_ordre(dates, today, base=None):
@@ -95,6 +105,21 @@ def extraire(soup, today=TODAY):
         )
         if derniere < today.replace(day=1) - datetime.timedelta(days=60):
             annees = annees_par_ordre(dates, today, base=today.year + 1)
+
+    # Saison suivante ajoutée en haut de la page sans année (« 25 janvier » avant
+    # « 15 mars 2026 ») : une date sans année passée depuis plus de 6 mois est en
+    # réalité celle de l'an prochain, si elle tombe alors dans les 10 mois à venir.
+    for k, ((mois, ecrite), an) in enumerate(zip(dates, annees)):
+        if ecrite:
+            continue
+        jour = int(re.split(r"\s*[-–]\s*", reperes[k][1].group(1))[0])
+        try:
+            d = datetime.date(an, mois, jour)
+            suivante = datetime.date(an + 1, mois, jour)
+        except ValueError:
+            continue
+        if d < today - datetime.timedelta(days=183) and suivante <= today + datetime.timedelta(days=300):
+            annees[k] = an + 1
 
     events = []
     for (i, match), year in zip(reperes, annees):
