@@ -369,6 +369,15 @@ body{background:transparent}
   <div class="actions"><button class="bouton secondaire" type="button" onclick="this.closest('dialog').close()">Fermer</button></div>
 </dialog>
 
+<dialog id="annulation">
+  <h3>Annuler ma demande</h3>
+  <p id="annulation-texte">Recherche de la demande…</p>
+  <div class="actions">
+    <button class="bouton secondaire" type="button" onclick="this.closest('dialog').close()">Fermer</button>
+    <button class="bouton" type="button" id="annulation-ok" hidden>Oui, annuler ma demande</button>
+  </div>
+</dialog>
+
 <dialog id="install">
   <h3>Installer l'appli</h3>
   <div id="install-corps"></div>
@@ -558,6 +567,40 @@ function maDemande(date) {
   return null;
 }
 function rafraichirSorties() { rendreProchaine(); rendreSorties(); }
+/* Lien « Annuler ma demande » des e-mails : …/app/?annuler=CLÉ. L'appli demande confirmation
+   puis annule auprès du programme du club (sans lien script.google.com dans l'e-mail). */
+async function lienAnnulation() {
+  const cle = new URLSearchParams(location.search).get('annuler');
+  if (!cle || !config.inscriptions_url) return;
+  history.replaceState(null, '', location.pathname);
+  const d = document.getElementById('annulation'), texte = document.getElementById('annulation-texte'),
+        ok = document.getElementById('annulation-ok');
+  const appel = suite => fetch(config.inscriptions_url + '?format=json&annuler=' + encodeURIComponent(cle) + suite, {cache: 'no-store'}).then(x => x.json());
+  d.showModal();
+  try {
+    const r = await appel('');
+    if (r.etat !== 'question') { texte.textContent = 'Cette demande est déjà annulée, ou le lien n\'est plus valable.'; return; }
+    texte.textContent = r.prenom + ' ' + r.nom + ', veux-tu vraiment annuler ta demande d\'inscription à la sortie « ' + r.sortie + ' » du ' + r.quand + ' ?';
+    ok.hidden = false;
+    ok.onclick = async () => {
+      ok.disabled = true; ok.textContent = 'Annulation…';
+      try {
+        const f = await appel('&ok=1');
+        if (f.etat !== 'annulee') throw new Error('refusée');
+        texte.textContent = 'Ta demande pour la sortie « ' + f.sortie + ' » du ' + f.quand + ' est annulée. Le président est prévenu, et un e-mail de confirmation t\'est envoyé.';
+        ok.hidden = true;
+        const miennes = lireLocal('ogravel-demandes', {}); delete miennes[f.date]; ecrireLocal('ogravel-demandes', miennes);
+        chargerInscrits();
+      } catch (err) {
+        texte.textContent = "L'annulation n'a pas marché (" + err.message + '). Réessaie plus tard, ou écris au président.';
+        ok.disabled = false; ok.textContent = 'Oui, annuler ma demande';
+      }
+    };
+  } catch (err) {
+    texte.textContent = "Impossible de joindre le programme des inscriptions (" + err.message + '). Réessaie plus tard.';
+  }
+}
+
 async function chargerInscrits() {
   if (!config.inscriptions_url) return;
   try {
@@ -1389,6 +1432,7 @@ async function demarrer() {
   afficher();
   try { config = Object.assign(config, await json('config.json')); } catch {}
   rendreLiens(); rendreCompte(); rendrePhotos(); rendreBlog();
+  lienAnnulation();
   try {
     const d = await json(SORTIES_URL);
     const auj = new Date(); auj.setHours(0, 0, 0, 0);
