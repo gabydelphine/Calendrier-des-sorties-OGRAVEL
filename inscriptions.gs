@@ -224,7 +224,7 @@ function annuler_(date, email, qui) {
   if (!autorise) {
     // Appareil inconnu : on envoie à l'adresse de la demande un lien pour confirmer l'annulation.
     if (qui.envoyerLien) {
-      MailApp.sendEmail({to: l.email, replyTo: PRESIDENT.email, name: NOM_CLUB,
+      envoyer_({to: l.email, replyTo: PRESIDENT.email, name: NOM_CLUB,
         subject: NOM_CLUB + ' – Confirme l\'annulation de ta demande – ' + l.sortie,
         body: ['Bonjour ' + l.prenom + ',', '', 'Pour annuler ta demande d\'inscription à la sortie « ' + l.sortie + ' » du ' + dateLongue_(date) + ', clique ici :',
                lienAnnulation_(secretDe_(l)), '', 'Si tu n\'as rien demandé, ignore simplement ce message.', '', NOM_CLUB].join('\n')});
@@ -272,6 +272,14 @@ function doPost(e) {
 }
 
 /* ---------- Mails ---------- */
+/** Envoi d'un e-mail par Gmail (le compte du club). Les envois par MailApp partaient
+ *  (visibles dans « Envoyés ») mais n'arrivaient chez personne : test du 14/12/2026. */
+function envoyer_(m) {
+  const options = {name: m.name || NOM_CLUB};
+  if (m.replyTo) options.replyTo = m.replyTo;
+  GmailApp.sendEmail(m.to, m.subject, m.body, options);
+}
+
 function mailPresident_(type, d, sortie) {
   const titre = sortie.titre + ' du ' + dateLongue_(d.date);
   const quoi = type === 'demande' ? 'Demande d\'inscription' : 'Désinscription';
@@ -287,7 +295,7 @@ function mailPresident_(type, d, sortie) {
     '', 'Nombre de demandes pour cette sortie : ' + ((listePublique_()[d.date] || []).length),
     '', '— Message automatique ' + NOM_CLUB,
   ].filter(x => x !== null).join('\n');
-  MailApp.sendEmail({to: PRESIDENT.email, replyTo: d.email, name: NOM_CLUB + ' inscriptions',
+  envoyer_({to: PRESIDENT.email, replyTo: d.email, name: NOM_CLUB + ' inscriptions',
                      subject: NOM_CLUB + ' – ' + quoi + ' – ' + d.prenom + ' ' + d.nom + ' – ' + titre, body: corps});
 }
 
@@ -308,7 +316,7 @@ function mailMembre_(type, d, sortie) {
     'Ta demande d\'inscription à la sortie ' + NOM_CLUB + ' ' + titre + ' est annulée. Le président est prévenu.', '',
     'Sportivement,', NOM_CLUB,
   ];
-  MailApp.sendEmail({to: d.email, replyTo: PRESIDENT.email, name: NOM_CLUB,
+  envoyer_({to: d.email, replyTo: PRESIDENT.email, name: NOM_CLUB,
                      subject: NOM_CLUB + ' – ' + (type === 'demande' ? 'Demande d\'inscription bien reçue' : 'Désinscription prise en compte') + ' – ' + titre.replace(/[«»]/g, '').trim(),
                      body: lignes.join('\n')});
 }
@@ -461,7 +469,7 @@ function lireLigneLibre_(corps, nomAffiche) {
 
 function incompris_(msg, email, raison) {
   if (!emailValide_(email)) return;
-  MailApp.sendEmail({to: email, replyTo: PRESIDENT.email, name: NOM_CLUB,
+  envoyer_({to: email, replyTo: PRESIDENT.email, name: NOM_CLUB,
     subject: NOM_CLUB + ' – Demande non prise en compte : ' + (msg.getSubject() || ''),
     body: ['Bonjour,', '', 'Nous n\'avons pas pu prendre en compte ton message (' + raison + ').', '',
            'Merci de renvoyer le mail type :', '',
@@ -486,7 +494,7 @@ function listePresident_(msg, email, date, corps) {
   const sortie = sorties_()[date];
   const destinataire = email;
   if (!sortie) {
-    MailApp.sendEmail({to: destinataire, name: NOM_CLUB, subject: NOM_CLUB + ' – Liste non prise en compte : ' + msg.getSubject(),
+    envoyer_({to: destinataire, name: NOM_CLUB, subject: NOM_CLUB + ' – Liste non prise en compte : ' + msg.getSubject(),
       body: 'Il n\'y a pas de sortie ÔGravel le ' + date.split('-').reverse().join('/') + ' dans le calendrier. Vérifie la date de l\'objet.\n\n' + NOM_CLUB});
     return;
   }
@@ -522,7 +530,7 @@ function listePresident_(msg, email, date, corps) {
     }
   });
   const liste = listePublique_()[date] || [];
-  MailApp.sendEmail({to: destinataire, name: NOM_CLUB, subject: NOM_CLUB + ' – Liste mise à jour – ' + sortie.titre + ' du ' + dateLongue_(date),
+  envoyer_({to: destinataire, name: NOM_CLUB, subject: NOM_CLUB + ' – Liste mise à jour – ' + sortie.titre + ' du ' + dateLongue_(date),
     body: [bilan.length ? bilan.join('\n') : 'Aucune ligne commençant par + ou - n\'a été trouvée.', '',
            'Inscrits (' + liste.length + ') :', liste.map(x => '• ' + x.prenom + ' ' + x.nom).join('\n') || '(aucun)', '',
            'Rappel : une personne par ligne, « + Prénom Nom ; e-mail ; parcours » pour ajouter, « - Prénom Nom » pour retirer.', '', NOM_CLUB].join('\n')});
