@@ -131,6 +131,7 @@ function reponse_(objet) {
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
+  if (p.annuler && p.format === 'json') return reponse_(annulationAppli_(String(p.annuler), p.ok === '1'));
   if (p.annuler) return pageAnnulation_(String(p.annuler), p.ok === '1');
   return reponse_({maj: new Date().toISOString(), inscrits: listePublique_()});
 }
@@ -146,7 +147,11 @@ function secretDe_(l) {
   feuille_().getRange(l.ligne, COLONNES.indexOf('jeton') + 1).setValue(s);
   return s;
 }
-function lienAnnulation_(secret) { return URL_APPLI + '?annuler=' + secret; }
+// Lien des e-mails : il ouvre l'appli ÔGravel (github.io), qui fait l'annulation. Un lien vers
+// script.google.com dans un e-mail le fait classer en indésirable par beaucoup de messageries.
+function lienAnnulation_(secret) { return SITE + 'app/?annuler=' + secret; }
+// Ancien lien (e-mails envoyés avant le 14/12/2026) : page d'annulation servie par ce programme.
+function lienAnnulationDirect_(secret) { return URL_APPLI + '?annuler=' + secret; }
 
 function page_(titre, texte, bouton) {
   const h = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -160,6 +165,22 @@ function echapperHtml_(t) { return String(t || '').replace(/[&<>"]/g, c => ({'&'
 
 /** Lien « Annuler ma demande » : 1er clic = page de confirmation (les robots anti-spam qui
  *  ouvrent les liens n'annulent donc rien), 2e clic = annulation. */
+/** Annulation depuis l'appli (lien de l'e-mail) : {etat: 'introuvable' | 'question' | 'annulee', …}. */
+function annulationAppli_(secret, confirme) {
+  const verrou = LockService.getScriptLock();
+  verrou.waitLock(20000);
+  try {
+    const l = lignes_().find(x => x.statut === 'demande' && jetons_(x).indexOf(secret) >= 0);
+    if (!l) return {etat: 'introuvable'};
+    const info = {prenom: l.prenom, nom: l.nom, sortie: l.sortie, date: l.date_sortie, quand: dateLongue_(l.date_sortie)};
+    if (!confirme) return Object.assign({etat: 'question'}, info);
+    annuler_(l.date_sortie, l.email, {jeton: secret, canal: 'lien'});
+    return Object.assign({etat: 'annulee'}, info);
+  } finally {
+    verrou.releaseLock();
+  }
+}
+
 function pageAnnulation_(secret, confirme) {
   const verrou = LockService.getScriptLock();
   verrou.waitLock(20000);
@@ -169,7 +190,7 @@ function pageAnnulation_(secret, confirme) {
     const quoi = '« ' + echapperHtml_(l.sortie) + ' » du ' + dateLongue_(l.date_sortie);
     if (!confirme) {
       return page_('Annuler ma demande', echapperHtml_(l.prenom + ' ' + l.nom) + ', veux-tu vraiment annuler ta demande d\'inscription à la sortie ' + quoi + ' ?',
-                   {url: lienAnnulation_(secret) + '&ok=1', texte: 'Oui, annuler ma demande'});
+                   {url: lienAnnulationDirect_(secret) + '&ok=1', texte: 'Oui, annuler ma demande'});
     }
     annuler_(l.date_sortie, l.email, {jeton: secret, canal: 'lien'});
     return page_('Demande annulée', 'Ta demande pour la sortie ' + quoi + ' est annulée. Le président est prévenu, et un e-mail de confirmation t\'est envoyé.');
