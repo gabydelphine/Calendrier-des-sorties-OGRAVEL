@@ -444,6 +444,17 @@ function dateDuSujet_(texte) {
  *  Moyen = celui du milieu (s'il n'y en a pas, le plus court). Renvoie '' si rien ne correspond. */
 function choisirParcours_(texte, liste) {
   liste = liste || [];
+  // Plusieurs parcours le même jour (« Family + Special », « family et long ») : chacun est reconnu.
+  const morceaux = String(texte || '').split(/\s+\+\s+|\s*\+\s*(?=[A-Za-zÀ-ÿ])|\s+et\s+/i).filter(x => x.trim());
+  if (morceaux.length > 1) {
+    const lus = morceaux.map(m => choisirUnParcours_(m, liste));
+    if (lus.every(Boolean) && new Set(lus).size === lus.length) return lus.join(' + ');
+  }
+  return choisirUnParcours_(texte, liste);
+}
+
+function choisirUnParcours_(texte, liste) {
+  liste = liste || [];
   const t = simple_(texte);
   if (!t || !liste.length) return '';
   const exact = liste.find(c => simple_(c.libelle) === t);
