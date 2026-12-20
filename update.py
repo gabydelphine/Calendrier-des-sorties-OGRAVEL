@@ -106,21 +106,6 @@ def extraire(soup, today=TODAY):
         if derniere < today.replace(day=1) - datetime.timedelta(days=60):
             annees = annees_par_ordre(dates, today, base=today.year + 1)
 
-    # Saison suivante ajoutée en haut de la page sans année (« 25 janvier » avant
-    # « 15 mars 2026 ») : une date sans année passée depuis plus de 6 mois est en
-    # réalité celle de l'an prochain, si elle tombe alors dans les 10 mois à venir.
-    for k, ((mois, ecrite), an) in enumerate(zip(dates, annees)):
-        if ecrite:
-            continue
-        jour = int(re.split(r"\s*[-–]\s*", reperes[k][1].group(1))[0])
-        try:
-            d = datetime.date(an, mois, jour)
-            suivante = datetime.date(an + 1, mois, jour)
-        except ValueError:
-            continue
-        if d < today - datetime.timedelta(days=183) and suivante <= today + datetime.timedelta(days=300):
-            annees[k] = an + 1
-
     events = []
     for (i, match), year in zip(reperes, annees):
         days = [int(v) for v in re.split(r"\s*[-–]\s*", match.group(1))]
