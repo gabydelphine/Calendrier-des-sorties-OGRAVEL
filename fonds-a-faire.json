@@ -1,29 +1,12 @@
 {
-  "_aide": "Vidéos de l'album à transformer en fonds d'écran par le workflow « Préparer des fonds » (fonds_video.py) : url de l'album, nom du fichier dans app/fonds, début en secondes. Durée 18 s, 360x640, sans son.",
+  "_aide": "Vidéos de l'album à transformer en fonds d'écran par le workflow « Préparer des fonds » (fonds_video.py) : url de l'album, nom du fichier dans app/fonds, début en secondes. Durée 18 s (ou « duree »), 360x640, sans son.",
   "videos": [
-    {
-      "url": "https://lh3.googleusercontent.com/pw/AP1GczOM8cXNJ1zcTvx-v9qYgE4ghOx0ZTTVjt0ifiWBurPg9Ny9K2Kv6fi7UctMPbAKn1TFoX7bfSqbdjbB9E9NONCBZvzasz71FZSINKPxi_Ft2ImuS8zN",
-      "nom": "fond-5",
-      "debut": 3,
-      "source": "2026-12-19 n°4"
-    },
-    {
-      "url": "https://lh3.googleusercontent.com/pw/AP1GczOt_dHC9k6rCqTRaDGyGT4DV7RtG77pBxZ2ksNUYfAJpy5bwFxE_3awWeJkIYh_rMLct5e2Q5Aw5OGcve0yr8wm7VpBsSQsusnIsXsHD4B9ZJG8aOyu",
-      "nom": "fond-6",
-      "debut": 0,
-      "source": "2026-12-19 n°1"
-    },
-    {
-      "url": "https://lh3.googleusercontent.com/pw/AP1GczNl0d19jBs2jl4wLEYSsV7uA6cOrou9LGSb8WXR_eTlF9CIZ2fyaTeKoLH8v50vVTmWrkbGhtxm_MLqeAhi1UwFcsmOG2tVT_j1ZY9-7BXUq_8wLOLF",
-      "nom": "fond-7",
-      "debut": 0,
-      "source": "2026-11-14 n°14"
-    },
     {
       "url": "https://lh3.googleusercontent.com/pw/AP1GczOZQEcWDJh3IHnHrVNzuBRT6M25_AjF-mPa-VO772IT2yhk2aBK5vvSsD_Fm1V9VxSyWprLu3C4zirLIxJU48DABHu52cz3BJie7KOVw-LcE91pKDxo",
       "nom": "fond-8",
       "debut": 3,
-      "source": "2026-10-26 n°18"
+      "source": "2026-10-26 n°18",
+      "duree": 13
     }
   ]
 }

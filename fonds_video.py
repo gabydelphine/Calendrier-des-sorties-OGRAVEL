@@ -38,7 +38,7 @@ def main():
             sortie = DOSSIER / (v["nom"] + ".mp4")
             filtre = "scale=360:640:force_original_aspect_ratio=increase,crop=360:640,fps=24,format=yuv420p"
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(v.get("debut", 0)), "-i", str(brut),
-                            "-t", str(DUREE), "-an", "-vf", filtre, "-c:v", "libx264", "-preset", "slow",
+                            "-t", str(v.get("duree", DUREE)), "-an", "-vf", filtre, "-c:v", "libx264", "-preset", "slow",
                             "-crf", "28", "-movflags", "+faststart", str(sortie)], check=True)
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(sortie), "-frames:v", "1",
                             "-q:v", "5", str(DOSSIER / (v["nom"] + ".jpg"))], check=True)
