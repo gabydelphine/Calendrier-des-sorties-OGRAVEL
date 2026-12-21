@@ -14,7 +14,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install beautifulsoup4
+      # Si le site ogravel.com est en panne, on garde le calendrier précédent
+      # et on continue : parcours et photos sont quand même mis à jour.
       - run: python update.py
+        continue-on-error: true
       # Le fichier d'abonnement est régénéré ici : un enregistrement fait par
       # le robot ne déclenche pas l'autre workflow (règle de GitHub).
       - run: python generer_ics.py
