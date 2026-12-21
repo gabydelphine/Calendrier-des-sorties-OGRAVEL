@@ -215,6 +215,23 @@ body{background:transparent}
 .tgpx.attente{background:var(--sable);color:var(--gris);font-weight:600;font-size:.7rem;max-width:90px;text-align:center;line-height:1.2;padding:4px 8px;border-radius:10px}
 .trace.sous{margin-left:28px;padding-top:6px;padding-bottom:6px;grid-template-columns:1fr}
 .trace.sous .tnom{font-size:.84rem;font-weight:600}
+/* Fêtes : Noël du 1er au 26 décembre (classe « noel »), Bonne année du 27 décembre au 15 janvier (classe « nouvel-an »). */
+.noel header{position:relative;box-shadow:inset 0 -5px 0 0 transparent}
+.noel header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,#c8102e 0 14px,#fff 14px 20px,#1f7a3f 20px 34px,#fff 34px 40px)}
+.noel header p,.nouvel-an header p{opacity:1;font-weight:650}
+.nouvel-an header{position:relative}
+.nouvel-an header p{white-space:nowrap}
+.nouvel-an header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,#d4a72c 0 16px,#fff6d6 16px 22px,#b8bcc4 22px 38px,#fff6d6 38px 44px)}
+/* Neige posée sur le haut des tuiles et des boutons (Noël et Bonne année). */
+:is(.noel,.nouvel-an) :is(.grand,.liens a,.whatsapp,.reseaux a,#prochaine>*,.installer,#installer-bandeau){position:relative}
+:is(.noel,.nouvel-an) :is(.grand,.liens a,.whatsapp,.reseaux a,#prochaine>*)::before{content:"";position:absolute;left:4px;right:4px;top:-7px;height:12px;background:#fff;border-radius:12px 14px 6px 8px;box-shadow:0 1px 2px #2f4f6f59,inset 0 -2px 2px #dfe9f2;pointer-events:none;z-index:2}
+:is(.noel,.nouvel-an) :is(.grand,.liens a,.whatsapp,#prochaine>*)::after{content:"";position:absolute;left:10px;right:12px;top:3px;height:10px;pointer-events:none;z-index:2;filter:drop-shadow(0 1px 1px #2f4f6f66);background:radial-gradient(circle at 9% 0,#fff 4px,#0000 4.5px),radial-gradient(circle at 33% 0,#fff 5.5px,#0000 6px),radial-gradient(circle at 58% 0,#fff 3.5px,#0000 4px),radial-gradient(circle at 81% 0,#fff 5px,#0000 5.5px),radial-gradient(circle at 97% 0,#fff 3px,#0000 3.5px)}
+:is(.noel,.nouvel-an) .reseaux a::before{left:7px;right:7px;top:-3px;height:8px;border-radius:50% 50% 40% 40%}
+.neige i.confetti{width:7px;height:11px;border-radius:2px;text-shadow:none;opacity:.95}
+.neige{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.neige i{position:absolute;top:-24px;color:#fff;text-shadow:0 0 2px #2f4f6f99,0 0 6px #2f4f6f66;font-style:normal;animation:tombe linear infinite;opacity:.9}
+@keyframes tombe{to{transform:translate3d(var(--derive,20px),105vh,0) rotate(200deg)}}
+@media (prefers-reduced-motion:reduce){.neige{display:none}}
 </style>
 </head>
 <body>
@@ -224,6 +241,36 @@ body{background:transparent}
   <div><h1>ÔGravel</h1><p>L'appli des membres</p></div>
   <a class="compte" id="compte" target="_blank" rel="noopener" hidden></a>
 </header>
+<script>
+/* Fêtes : du 1er au 26 décembre, Noël (guirlande, neige) ;
+   du 27 décembre au 15 janvier, Bonne année (guirlande dorée, confettis). */
+(() => {
+  const d = new Date(), m = d.getMonth() + 1, j = d.getDate();
+  const noel = m === 12 && j <= 26, nouvelAn = (m === 12 && j >= 27) || (m === 1 && j <= 15);
+  if (!noel && !nouvelAn) return;
+  document.documentElement.classList.add(noel ? 'noel' : 'nouvel-an');
+  const p = document.querySelector('header p');
+  if (p) p.textContent = noel ? 'Joyeux Noël ! 🎄' : 'Bonne année ' + (m === 12 ? d.getFullYear() + 1 : d.getFullYear()) + ' 🎉';
+  const couleurs = ['#d4a72c', '#c8102e', '#2f6f73', '#873c46', '#e8c35a', '#1f7a3f'];
+  const pluie = document.createElement('div'); pluie.className = 'neige'; pluie.setAttribute('aria-hidden', 'true');
+  for (let k = 0; k < 30; k++) {
+    const f = document.createElement('i');
+    if (noel) {
+      f.textContent = k % 3 ? '•' : '❄';
+      f.style.fontSize = (k % 3 ? 8 + Math.random() * 6 : 14 + Math.random() * 10) + 'px';
+    } else {
+      f.className = 'confetti';
+      f.style.background = couleurs[k % couleurs.length];
+    }
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.animationDuration = (9 + Math.random() * 10) + 's';
+    f.style.animationDelay = (-Math.random() * 18) + 's';
+    f.style.setProperty('--derive', (Math.random() * 60 - 30) + 'px');
+    pluie.appendChild(f);
+  }
+  document.body.appendChild(pluie);
+})();
+</script>
 
 <main>
   <!-- ACCUEIL -->
