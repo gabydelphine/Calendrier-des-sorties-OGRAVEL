@@ -4,11 +4,44 @@
     {
       "date": "2026-12-19",
       "nom": "Pèlerinage en Montagne Noire",
-      "en_attente": true
+      "distance_km": 58,
+      "denivele_m": 1084,
+      "lien": "https://drive.google.com/file/d/1vuqRYYIU979nWKTNFugy6He7q49JAS1x/view",
+      "telecharger": "https://drive.google.com/uc?export=download&id=1vuqRYYIU979nWKTNFugy6He7q49JAS1x",
+      "fichier": "gpx/1vuqRYYIU979nWKTNFugy6He7q49JAS1x.gpx",
+      "nom_fichier": "mn st papoul 58km 1084m",
+      "fichiers": [
+        {
+          "nom": "mn st papoul 58km 1084m",
+          "distance_km": 58,
+          "denivele_m": 1084,
+          "lien": "https://drive.google.com/file/d/1vuqRYYIU979nWKTNFugy6He7q49JAS1x/view",
+          "telecharger": "https://drive.google.com/uc?export=download&id=1vuqRYYIU979nWKTNFugy6He7q49JAS1x",
+          "fichier": "gpx/1vuqRYYIU979nWKTNFugy6He7q49JAS1x.gpx"
+        },
+        {
+          "nom": "mn st papoul 90km 1685m",
+          "distance_km": 90,
+          "denivele_m": 1685,
+          "lien": "https://drive.google.com/file/d/1VKSTBBYdM_zaUUn762Isaon6qKoO7rRY/view",
+          "telecharger": "https://drive.google.com/uc?export=download&id=1VKSTBBYdM_zaUUn762Isaon6qKoO7rRY",
+          "fichier": "gpx/1VKSTBBYdM_zaUUn762Isaon6qKoO7rRY.gpx"
+        }
+      ]
     },
     {
       "date": "2026-11-26",
       "nom": "Special ride nocturne",
+      "distance_km": 38,
+      "denivele_m": 250,
+      "lien": "https://drive.google.com/file/d/16U33SBM_C7c2c1BuGXRjf1zf-zq2Tsv8/view",
+      "telecharger": "https://drive.google.com/uc?export=download&id=16U33SBM_C7c2c1BuGXRjf1zf-zq2Tsv8",
+      "fichier": "gpx/16U33SBM_C7c2c1BuGXRjf1zf-zq2Tsv8.gpx",
+      "nom_fichier": "nocturne jean chaubet"
+    },
+    {
+      "date": "2026-11-24",
+      "nom": "Special ride Super Lune",
       "en_attente": true
     },
     {
